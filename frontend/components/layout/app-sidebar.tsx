@@ -36,11 +36,6 @@ const navMainData = [
     icon: UsersRoundIcon,
   },
   {
-    title: "Hiring Board",
-    url: "/hiring-board",
-    icon: Layout03Icon,
-  },
-  {
     title: "Interviews",
     url: "/interviews",
     icon: CoPresentIcon,
@@ -100,7 +95,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   const items = navMainData
     .filter((item) => {
-      if (item.url === "/offers" || item.url === "/hiring-board") return isManager;
+      if (item.url === "/offers") return isManager;
       return true;
     })
     .map((item) => {
