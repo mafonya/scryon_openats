@@ -89,11 +89,10 @@ function SidebarProvider({
     [setOpenProp, open],
   );
 
-  // Helper to toggle the sidebar - disabled.
   const toggleSidebar = React.useCallback(() => {
-    // Toggling is disabled as per user request to keep sidebar expanded.
-    return;
-  }, []);
+    if (isMobile) setOpenMobile((open) => !open);
+    else setOpen((open) => !open);
+  }, [isMobile, setOpen]);
 
   // We add a state so that we can do data-state="expanded" or "collapsed".
   // This makes it easier to style the sidebar with Tailwind classes.
@@ -242,10 +241,12 @@ function SidebarTrigger({
   onClick,
   ...props
 }: React.ComponentProps<typeof Button>) {
-  const { toggleSidebar } = useSidebar();
+  const { toggleSidebar, isMobile, open, openMobile } = useSidebar();
 
   return (
     <Button
+      aria-label={isMobile ? (openMobile ? "Close menu" : "Open menu") : (open ? "Collapse menu" : "Expand menu")}
+      aria-expanded={isMobile ? openMobile : open}
       data-sidebar="trigger"
       data-slot="sidebar-trigger"
       variant="ghost"

@@ -19,6 +19,7 @@ import {
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
+  useSidebar,
 } from "@/components/ui/sidebar";
 
 type NavItem = {
@@ -34,6 +35,7 @@ function NavCollapsibleSection({
 }: {
   item: NavItem & { items: { title: string; url: string }[] };
 }) {
+  const { isMobile, setOpenMobile } = useSidebar();
   const [open, setOpen] = React.useState(() => Boolean(item.isActive));
 
   // Open when active, but can still collapse
@@ -69,7 +71,7 @@ function NavCollapsibleSection({
               <SidebarMenuSubItem key={subItem.title}>
                 <SidebarMenuSubButton
                   className={`h-8 rounded-sm text-[13px] px-2 ${buttonPress}`}
-                  render={<Link href={subItem.url} />}
+                  render={<Link href={subItem.url} onClick={() => { if (isMobile) setOpenMobile(false); }} />}
                 >
                   <span>{subItem.title}</span>
                 </SidebarMenuSubButton>
@@ -83,6 +85,7 @@ function NavCollapsibleSection({
 }
 
 export function NavMain({ items }: { items: NavItem[] }) {
+  const { isMobile, setOpenMobile } = useSidebar();
   return (
     <SidebarGroup className="px-3 py-2">
       <SidebarMenu className="gap-0.5">
@@ -97,7 +100,7 @@ export function NavMain({ items }: { items: NavItem[] }) {
               <SidebarMenuButton
                 isActive={item.isActive}
                 className={`h-9 text-[15px] px-2 rounded-sm ${buttonPress}`}
-                render={<Link href={item.url} />}
+                render={<Link href={item.url} onClick={() => { if (isMobile) setOpenMobile(false); }} />}
               >
                 <HugeiconsIcon icon={item.icon} className="!size-[18px] shrink-0" />
                 <span>{item.title}</span>

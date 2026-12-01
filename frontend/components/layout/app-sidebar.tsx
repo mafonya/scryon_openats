@@ -13,9 +13,10 @@ import {
 } from "@hugeicons/core-free-icons";
 
 import { usePathname } from "next/navigation";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { NavMain } from "@/components/layout/nav-main";
-import { Sidebar, SidebarContent } from "@/components/ui/sidebar";
+import { Sidebar, SidebarContent, useSidebar } from "@/components/ui/sidebar";
 import { useRole } from "@/hooks/use-role";
 
 const navMainData = [
@@ -94,6 +95,7 @@ const navMainData = [
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const pathname = usePathname();
+  const { open, toggleSidebar } = useSidebar();
   const { isSuperAdmin, isManager } = useRole();
 
   const items = navMainData
@@ -123,6 +125,17 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     }));
 
   return (
+    <>
+    <button
+      type="button"
+      aria-label={open ? "Collapse menu" : "Expand menu"}
+      aria-expanded={open}
+      onClick={toggleSidebar}
+      className="fixed top-[calc(var(--header-height)+0.75rem)] z-20 hidden size-6 -translate-x-1/2 items-center justify-center rounded-full border border-sidebar-border bg-sidebar text-sidebar-foreground shadow-sm transition-[left] duration-200 hover:bg-sidebar-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring md:flex"
+      style={{ left: open ? "var(--sidebar-width)" : "0.75rem" }}
+    >
+      {open ? <ChevronLeft className="size-4" /> : <ChevronRight className="size-4" />}
+    </button>
     <Sidebar
       className="top-(--header-height) h-[calc(100svh-var(--header-height))]!"
       {...props}
@@ -131,5 +144,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <NavMain items={items} />
       </SidebarContent>
     </Sidebar>
+    </>
   );
 }

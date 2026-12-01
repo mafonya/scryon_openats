@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { cookies } from "next/headers";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { SiteHeaderServer } from "@/components/layout/site-header-server";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
@@ -22,6 +23,7 @@ export default async function DashboardLayout({
   const session = await getSession();
   if (!session) redirect("/login");
 
+  const sidebarOpen = (await cookies()).get("sidebar_state")?.value !== "false";
   const socketToken = (await getApiToken()) ?? undefined;
 
   return (
@@ -30,7 +32,7 @@ export default async function DashboardLayout({
         <DashboardPrefetch />
         <CandidateSocketListener />
         <div className="[--header-height:calc(--spacing(14))]">
-          <SidebarProvider className="flex flex-col">
+          <SidebarProvider defaultOpen={sidebarOpen} className="flex flex-col">
             <SiteHeaderServer />
             <div className="flex flex-1 min-w-0 overflow-x-hidden w-full">
               <AppSidebar />
