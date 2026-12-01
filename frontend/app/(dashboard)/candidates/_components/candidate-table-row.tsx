@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { RowDeleteButton, RowEditButton } from "@/components/table/row-actions";
 import { TableRow, TableCell } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
@@ -9,6 +10,13 @@ import { splitSnippet } from "../_lib/candidate-utils";
 import { timeAgo } from "@/lib/format";
 import { useIsManager } from "@/hooks/use-role";
 import { ScoreBadge } from "@/components/score-badge";
+import { cn } from "@/lib/utils";
+
+const stageColors = {
+  screening: "bg-amber-50 text-amber-800 dark:bg-amber-950/30 dark:text-amber-300",
+  interview: "bg-blue-50 text-blue-800 dark:bg-blue-950/30 dark:text-blue-300",
+  offer: "bg-green-50 text-green-800 dark:bg-green-950/30 dark:text-green-300",
+} as const;
 
 interface CandidateTableRowProps {
   candidate: Candidate;
@@ -70,7 +78,7 @@ export function CandidateTableRow({
             Rejected
           </Badge>
         ) : candidate.stageName ? (
-          <Badge className="bg-slate-100 dark:bg-neutral-800 text-slate-800 dark:text-neutral-200 hover:bg-slate-100 dark:hover:bg-neutral-800 border-none shadow-none font-medium px-2 py-0.5 rounded-full text-[13px]">
+          <Badge className={cn("border-none shadow-none font-medium px-2 py-0.5 rounded-full text-[13px]", candidate.stageType ? stageColors[candidate.stageType] : "bg-slate-100 text-slate-800 dark:bg-neutral-800 dark:text-neutral-200")}>
             {candidate.stageName}
           </Badge>
         ) : (
@@ -78,7 +86,17 @@ export function CandidateTableRow({
         )}
       </TableCell>
       <TableCell className="h-12 px-6 py-0 text-slate-800 dark:text-neutral-200 font-normal">
-        {candidate.jobTitle ?? "—"}
+        {candidate.jobTitle && isManager ? (
+          <Link
+            href={`/jobs/${candidate.jobId}/pipeline`}
+            onClick={(event) => event.stopPropagation()}
+            className="text-theme hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            {candidate.jobTitle}
+          </Link>
+        ) : (
+          candidate.jobTitle ?? "—"
+        )}
       </TableCell>
       <TableCell className="h-12 px-6 py-0">
         <ScoreBadge

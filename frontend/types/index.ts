@@ -233,6 +233,7 @@ export type Candidate = {
   appliedAt: string;
   updatedAt: string;
   stageName: string | null;
+  stageType?: StageType | null;
   jobTitle: string | null;
   /** Score parts, 0-100. Postgres `numeric` reaches us as a string; null until that part exists. */
   questionsScore?: string | null;

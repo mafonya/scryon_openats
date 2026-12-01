@@ -474,6 +474,7 @@ export const candidateService = {
           appliedAt: candidates.appliedAt,
           updatedAt: candidates.updatedAt,
           stageName: jobPipelineStages.name,
+          stageType: jobPipelineStages.stageType,
           jobTitle: jobs.title,
           ...scoreColumns,
         })
@@ -569,6 +570,7 @@ export const candidateService = {
         appliedAt: candidates.appliedAt,
         updatedAt: candidates.updatedAt,
         stageName: jobPipelineStages.name,
+        stageType: jobPipelineStages.stageType,
         jobTitle: jobs.title,
         ...scoreColumns,
         weights: {
