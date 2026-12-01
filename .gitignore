@@ -7,3 +7,6 @@ coverage/
 
 # Keep backend source visible when a global ignore contains "backend".
 !/backend/
+
+# Local pnpm package cache
+.pnpm-store/

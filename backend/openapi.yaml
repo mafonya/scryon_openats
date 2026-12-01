@@ -9,7 +9,7 @@ info:
     OpenATS-issued JWT: a short-lived token signed by the OpenATS frontend (`GET /api/auth/token`
     on the frontend origin) and verified here against its JWKS. Users are created through user
     management in the app, not through this API.
-  version: 1.0.0
+  version: 1.1.0
   contact:
     name: OpenATS Repo
     url: https://github.com/chamals3n4/OpenATS
