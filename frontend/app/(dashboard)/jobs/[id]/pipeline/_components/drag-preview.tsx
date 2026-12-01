@@ -27,7 +27,7 @@ export function DragPreview() {
           animation: "card-pickup 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards",
         }}
       >
-        <p className="truncate text-sm font-medium text-slate-900 dark:text-neutral-100">{item.name}</p>
+        <p className="break-words text-sm font-medium text-slate-900 dark:text-neutral-100">{item.name}</p>
         <p className="truncate text-xs text-slate-500 dark:text-neutral-400">{item.subtitle}</p>
       </div>
     </div>

@@ -152,20 +152,27 @@ export const jobService = {
     ]);
 
     const skillsByJobId = new Map<number, string[]>();
+    const countsByJobId = new Map<number, { open: number; total: number }>();
     if (rows.length > 0) {
-      const allSkills = await db
-        .select()
-        .from(jobSkills)
-        .where(inArray(jobSkills.jobId, rows.map((j) => j.id)));
-      allSkills.forEach((s) => {
-        if (!skillsByJobId.has(s.jobId)) skillsByJobId.set(s.jobId, []);
-        skillsByJobId.get(s.jobId)!.push(s.skill);
+      const jobIds = rows.map((job) => job.id);
+      const [allSkills, candidateCounts] = await Promise.all([
+        db.select().from(jobSkills).where(inArray(jobSkills.jobId, jobIds)),
+        db.select({
+          jobId: candidates.jobId,
+          total: sql<number>`count(*)::int`,
+          open: sql<number>`count(*) filter (where ${candidates.status} in ('active', 'offered'))::int`,
+        }).from(candidates).where(inArray(candidates.jobId, jobIds)).groupBy(candidates.jobId),
+      ]);
+      allSkills.forEach((skill) => {
+        if (!skillsByJobId.has(skill.jobId)) skillsByJobId.set(skill.jobId, []);
+        skillsByJobId.get(skill.jobId)!.push(skill.skill);
       });
+      candidateCounts.forEach((count) => countsByJobId.set(count.jobId, { open: count.open, total: count.total }));
     }
 
     const total = countRow?.count ?? 0;
     return {
-      rows: rows.map((j) => ({ ...j, skills: skillsByJobId.get(j.id) ?? [] })),
+      rows: rows.map((j) => ({ ...j, skills: skillsByJobId.get(j.id) ?? [], candidateCounts: countsByJobId.get(j.id) ?? { open: 0, total: 0 } })),
       total,
       page,
       limit,

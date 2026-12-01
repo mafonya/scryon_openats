@@ -3,12 +3,14 @@
 import { useCallback } from "react";
 import { RowDeleteButton, RowEditButton } from "@/components/table/row-actions";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
 import { TableRow, TableCell } from "@/components/ui/table";
 import { BulkSelectRowCell } from "@/components/table/bulk-selection";
 import { clientFetch } from "@/lib/client-fetch";
 import type {
   Job,
+  JobListItem,
   PipelineStage,
   User,
   Candidate,
@@ -20,7 +22,7 @@ import { formatDate } from "@/lib/format";
 import { useIsManager } from "@/hooks/use-role";
 
 interface JobTableRowProps {
-  job: Job;
+  job: JobListItem;
   departmentName: string;
   onDelete: (job: Job) => void;
   isSelected: boolean;
@@ -105,6 +107,15 @@ export function JobTableRow({
         {departmentName}
       </TableCell>
       <TableCell className="h-12 px-6 py-0 text-slate-800 dark:text-neutral-200 font-normal">
+        {isManager ? (
+          <Link href={`/jobs/${job.id}/pipeline`} onClick={(event) => event.stopPropagation()} aria-label={`${job.candidateCounts.open} open and ${job.candidateCounts.total} total candidates for ${job.title}; open hiring pipeline`} className="text-theme hover:underline focus-visible:outline-2 focus-visible:outline-offset-2">
+            {job.candidateCounts.open} | {job.candidateCounts.total}
+          </Link>
+        ) : (
+          <span aria-label={`${job.candidateCounts.open} open and ${job.candidateCounts.total} total candidates`}>{job.candidateCounts.open} | {job.candidateCounts.total}</span>
+        )}
+      </TableCell>
+      <TableCell className="h-12 px-6 py-0 text-slate-800 dark:text-neutral-200 font-normal">
         {formatDate(job.createdAt)}
       </TableCell>
       <TableCell
@@ -113,8 +124,8 @@ export function JobTableRow({
       >
         {isManager && (
           <div className="flex items-center justify-end gap-2">
-            <RowEditButton onClick={handleEditClick} />
-            <RowDeleteButton onClick={handleDeleteClick} />
+            <RowEditButton onClick={handleEditClick} aria-label={`Edit ${job.title}`} title="Edit job" className="w-8 px-0"><span className="sr-only">Edit</span></RowEditButton>
+            <RowDeleteButton onClick={handleDeleteClick} aria-label={`Delete ${job.title}`} title="Delete job" className="w-8 px-0"><span className="sr-only">Delete</span></RowDeleteButton>
           </div>
         )}
       </TableCell>

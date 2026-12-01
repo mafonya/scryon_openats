@@ -19,11 +19,11 @@ import {
 import { BulkDeleteDialog } from "@/components/table/bulk-delete-dialog";
 import { JobDeleteImpact } from "./job-delete-impact";
 import { TableFooter, type PaginationInfo } from "@/components/table/table-footer";
-import type { Job } from "@/types";
+import type { Job, JobListItem } from "@/types";
 import { useIsManager } from "@/hooks/use-role";
 
 interface JobsTableProps {
-  jobs: Job[];
+  jobs: JobListItem[];
   departmentNameById: Map<number, string>;
   isLoading: boolean;
   onDelete: (job: Job) => void;
@@ -96,9 +96,12 @@ export function JobsTable({
                 Department Name
               </TableHead>
               <TableHead className="h-11 px-6 font-semibold text-slate-900 dark:text-neutral-100 text-[15px]">
+                Candidates <span className="text-xs font-normal text-slate-500" title="Open includes active candidates and candidates with an offer">(open | total)</span>
+              </TableHead>
+              <TableHead className="h-11 px-6 font-semibold text-slate-900 dark:text-neutral-100 text-[15px]">
                 Created At
               </TableHead>
-              <TableHead className="h-11 px-6 w-44 text-right font-semibold text-slate-900 dark:text-neutral-100 text-[15px]">
+              <TableHead className="h-11 px-6 w-28 text-right font-semibold text-slate-900 dark:text-neutral-100 text-[15px]">
                 Actions
               </TableHead>
             </TableRow>
@@ -106,13 +109,13 @@ export function JobsTable({
           <TableBody>
             {isLoading ? (
               <TableRow>
-                <TableCell colSpan={6} className="p-0">
+                <TableCell colSpan={7} className="p-0">
                   <ListSectionSpinner />
                 </TableCell>
               </TableRow>
             ) : jobs.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="h-32 text-center text-slate-400 text-sm">
+                <TableCell colSpan={7} className="h-32 text-center text-slate-400 text-sm">
                   No jobs found.
                 </TableCell>
               </TableRow>

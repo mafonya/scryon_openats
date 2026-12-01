@@ -28,6 +28,7 @@ export function useCandidateSocket() {
     };
 
     socket.on("candidate_applied", (data: { jobId: number }) => {
+      queryClient.invalidateQueries({ queryKey: ["jobs", "list"] });
       queryClient.invalidateQueries({ queryKey: boardKey(data.jobId) });
       queryClient.invalidateQueries({
         predicate: (query) => {
@@ -56,6 +57,7 @@ export function useCandidateSocket() {
     socket.on(
       "candidate_stage_changed",
       (data: { candidateId: number; jobId: number; stageId: number }) => {
+        queryClient.invalidateQueries({ queryKey: ["jobs", "list"] });
         queryClient.invalidateQueries({ queryKey: boardKey(data.jobId) });
         candidateChanged(data.candidateId);
 
@@ -72,6 +74,7 @@ export function useCandidateSocket() {
     socket.on(
       "offer_changed",
       (data: { offerId: number; candidateId: number; jobId: number }) => {
+        queryClient.invalidateQueries({ queryKey: ["jobs", "list"] });
         queryClient.invalidateQueries({ queryKey: ["offers"] });
         candidateChanged(data.candidateId);
       },

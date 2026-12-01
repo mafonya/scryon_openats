@@ -250,6 +250,7 @@ export function useDeleteCandidate() {
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["candidates"] });
+      queryClient.invalidateQueries({ queryKey: ["jobs", "list"] });
     },
   });
 }
@@ -268,6 +269,7 @@ export function useBulkDeleteCandidates() {
     // Refetch after a refusal too, the list is stale
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["candidates"] });
+      queryClient.invalidateQueries({ queryKey: ["jobs", "list"] });
       queryClient.invalidateQueries({ queryKey: ["offers"] });
     },
   });
@@ -331,6 +333,7 @@ export function useRejectCandidate() {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ["candidates", variables.id] });
       queryClient.invalidateQueries({ queryKey: ["candidates"] });
+      queryClient.invalidateQueries({ queryKey: ["jobs", "list"] });
     },
   });
 }
@@ -346,6 +349,7 @@ export function useBulkRejectCandidates() {
       ),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["candidates"] });
+      queryClient.invalidateQueries({ queryKey: ["jobs", "list"] });
       queryClient.invalidateQueries({ queryKey: ["pipeline-board"] });
     },
   });
@@ -379,6 +383,7 @@ export function useUnrejectCandidate() {
     onSuccess: (_, candidateId) => {
       queryClient.invalidateQueries({ queryKey: ["candidates", candidateId] });
       queryClient.invalidateQueries({ queryKey: ["candidates"] });
+      queryClient.invalidateQueries({ queryKey: ["jobs", "list"] });
     },
   });
 }

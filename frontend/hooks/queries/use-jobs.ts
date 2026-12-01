@@ -3,6 +3,7 @@ import { clientFetch } from "@/lib/client-fetch";
 import type {
   Job,
   JobDetail,
+  JobListItem,
   CustomQuestion,
   ScorecardCriterion,
   HiringTeamMember,
@@ -59,9 +60,9 @@ export function useJobsList(params: JobListParams = {}) {
       if (params.search) qs.set("search", params.search);
       if (params.status) qs.set("status", params.status);
       if (params.departmentId) qs.set("departmentId", String(params.departmentId));
-      return clientFetch<{ data: Job[]; pagination: PaginationInfo }>(`/jobs?${qs}`);
+      return clientFetch<{ data: JobListItem[]; pagination: PaginationInfo }>(`/jobs?${qs}`);
     },
-    staleTime: 1000 * 60 * 2,
+    staleTime: 0,
     placeholderData: keepPreviousData,
   });
 }

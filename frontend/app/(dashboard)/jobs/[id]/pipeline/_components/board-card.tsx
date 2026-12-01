@@ -55,11 +55,11 @@ export const BoardCard = memo(function BoardCard({
   const [{ isDragging }, dragRef, previewRef] = useDrag<DragItem, unknown, { isDragging: boolean }>(
     {
       type: CARD_TYPE,
-      item: { id: candidate.id, name: candidate.firstName, subtitle: `Applied ${applied}` },
+      item: { id: candidate.id, name, subtitle: `Applied ${applied}` },
       canDrag: !isMoving,
       collect: (monitor) => ({ isDragging: monitor.isDragging() }),
     },
-    [candidate.id, candidate.firstName, applied, isMoving],
+    [candidate.id, name, applied, isMoving],
   );
 
   useEffect(() => {
@@ -122,8 +122,8 @@ export const BoardCard = memo(function BoardCard({
       </div>
 
       <div className="min-w-0 flex-1">
-        <p title={name} className="truncate text-sm font-medium text-slate-900 dark:text-neutral-100">
-          {candidate.firstName}
+        <p title={name} className="break-words text-sm font-medium text-slate-900 dark:text-neutral-100">
+          {name}
         </p>
         <p className="truncate text-xs text-slate-500 dark:text-neutral-400">
           Applied {applied}

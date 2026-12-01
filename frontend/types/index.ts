@@ -29,6 +29,9 @@ export type Job = {
   scoreWeightInterview?: number;
 };
 
+/** Counts returned with each job in the paginated Manage Jobs list. */
+export type JobListItem = Job & { candidateCounts: { open: number; total: number } };
+
 export type PipelineStage = {
   id: number;
   jobId: number;
