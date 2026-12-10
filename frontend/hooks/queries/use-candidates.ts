@@ -324,6 +324,7 @@ export function useRejectCandidate() {
         reason?: string;
         internalNote?: string;
         emailStatus: "not_sent" | "sent";
+        delayMinutes?: number;
       };
     }) =>
       clientFetch<{ data: CandidateRejection }>(`/candidates/${id}/reject`, {
