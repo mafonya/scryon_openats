@@ -43,6 +43,8 @@ export function useCandidateSocket() {
       "cv_analysis_updated",
       (data: { candidateId: number; jobId: number; status: string }) => {
         candidateChanged(data.candidateId);
+        // An open AI analysis must leave the pending state when the worker finishes or fails.
+        queryClient.invalidateQueries({ queryKey: ["candidates", data.candidateId], exact: true });
 
         queryClient.invalidateQueries({
           predicate: (query) => {

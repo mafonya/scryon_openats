@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
+import { toast } from "sonner";
 import { RowDeleteButton, RowEditButton } from "@/components/table/row-actions";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -20,6 +21,18 @@ import type {
 import { EMPLOYMENT_TYPE_LABELS, STATUS_LABELS } from "@/lib/job-labels";
 import { formatDate } from "@/lib/format";
 import { useIsManager } from "@/hooks/use-role";
+import { useUpdateJob } from "@/hooks/queries/use-jobs";
+import { ConfirmDeleteDialog } from "@/components/ui/confirm-delete-dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { STATUS_CONFIRM_COPY, STATUS_TRANSITIONS, type JobStatus } from "../_lib/job-status";
+
+const STATUS_COLORS: Record<Job["status"], string> = {
+  draft: "bg-amber-50 text-amber-600 dark:bg-amber-950/30 dark:text-amber-400",
+  inactive: "bg-slate-100 text-slate-500 dark:bg-neutral-800 dark:text-neutral-400",
+  published: "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/30 dark:text-emerald-400",
+  closed: "bg-red-50 text-red-500 dark:bg-red-950/30 dark:text-red-400",
+  archived: "bg-slate-100 text-slate-500 dark:bg-neutral-800 dark:text-neutral-400",
+};
 
 interface JobTableRowProps {
   job: JobListItem;
@@ -39,6 +52,20 @@ export function JobTableRow({
   const router = useRouter();
   const queryClient = useQueryClient();
   const isManager = useIsManager();
+  const [pendingStatus, setPendingStatus] = useState<JobStatus | null>(null);
+  const updateJob = useUpdateJob(job.id);
+  const confirmCopy = pendingStatus ? STATUS_CONFIRM_COPY[pendingStatus](job.title) : null;
+
+  const confirmStatusChange = () => {
+    if (!pendingStatus) return;
+    updateJob.mutate({ status: pendingStatus }, {
+      onSuccess: () => {
+        toast.success(`Job status updated to "${STATUS_LABELS[pendingStatus]}".`);
+        setPendingStatus(null);
+      },
+      onError: () => toast.error("Failed to update the job status. Please try again."),
+    });
+  };
 
   const prefetchJob = useCallback(() => {
     const jobId = job.id;
@@ -100,8 +127,37 @@ export function JobTableRow({
           {job.title}
         </span>
       </TableCell>
-      <TableCell className="h-12 px-6 py-0 text-slate-800 dark:text-neutral-200 font-normal">
-        {STATUS_LABELS[job.status]}
+      <TableCell className="h-12 px-6 py-0 text-slate-800 dark:text-neutral-200 font-normal" onClick={(event) => event.stopPropagation()}>
+        {isManager ? (
+          <Select value={job.status} onValueChange={(value) => {
+            if (value && value !== job.status) setPendingStatus(value as JobStatus);
+          }}>
+            <SelectTrigger aria-label={`Change status for ${job.title}`} disabled={updateJob.isPending} className={`h-8! border-0 text-xs font-semibold ${STATUS_COLORS[job.status]}`}>
+              <SelectValue>{STATUS_LABELS[job.status]}</SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={job.status}>{STATUS_LABELS[job.status]}</SelectItem>
+              {STATUS_TRANSITIONS[job.status].map((status) => (
+                <SelectItem key={status} value={status}>{STATUS_LABELS[status]}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        ) : (
+          <span className={`inline-flex rounded-md px-2.5 py-0.5 text-xs font-semibold ${STATUS_COLORS[job.status]}`}>
+            {STATUS_LABELS[job.status]}
+          </span>
+        )}
+        <ConfirmDeleteDialog
+          open={pendingStatus !== null}
+          title={confirmCopy?.heading ?? ""}
+          description={confirmCopy?.description ?? ""}
+          confirmLabel={pendingStatus ? `Change to ${STATUS_LABELS[pendingStatus]}` : "Confirm"}
+          pendingLabel="Saving"
+          confirmClassName="bg-[var(--theme-color)] hover:bg-[var(--theme-color-hover)]"
+          isPending={updateJob.isPending}
+          onClose={() => setPendingStatus(null)}
+          onConfirm={confirmStatusChange}
+        />
       </TableCell>
       <TableCell className="h-12 px-6 py-0 text-slate-800 dark:text-neutral-200 font-normal">
         {EMPLOYMENT_TYPE_LABELS[job.employmentType]}

@@ -24,8 +24,8 @@ import { ConfirmDeleteDialog } from "@/components/ui/confirm-delete-dialog";
 import type { JobDetail } from "@/types";
 import { useIsManager } from "@/hooks/use-role";
 import { useUpdateJob } from "@/hooks/queries/use-jobs";
+import { STATUS_CONFIRM_COPY, type JobStatus } from "../../_lib/job-status";
 
-type JobStatus = "draft" | "inactive" | "published" | "closed" | "archived";
 
 interface StatusAction {
   to: JobStatus;
@@ -102,32 +102,6 @@ const STATUS_ACTIONS: Record<JobStatus, StatusAction[]> = {
       className: "bg-slate-600 hover:bg-slate-700",
     },
   ],
-};
-
-const STATUS_CONFIRM_COPY: Record<
-  JobStatus,
-  (title: string) => { heading: string; description: string }
-> = {
-  published: (title) => ({
-    heading: "Publish this job?",
-    description: `This will make "${title}" visible on your public careers page and open it up for applications.`,
-  }),
-  inactive: (title) => ({
-    heading: "Deactivate this job?",
-    description: `This will hide "${title}" from your public careers page. You can publish it again anytime. Nothing is deleted.`,
-  }),
-  closed: (title) => ({
-    heading: "Close this job?",
-    description: `This will close "${title}" and remove it from your public careers page. You can reopen it later if needed.`,
-  }),
-  archived: (title) => ({
-    heading: "Archive this job?",
-    description: `This will archive "${title}" and hide it from your active job lists. You can restore it later.`,
-  }),
-  draft: (title) => ({
-    heading: "Restore this job to draft?",
-    description: `This will move "${title}" back to draft. It won't be visible publicly until you publish it again.`,
-  }),
 };
 
 interface JobHeaderProps {

@@ -194,6 +194,14 @@ export function useCandidate(id: number, options?: { enabled?: boolean }) {
   });
 }
 
+export function useRecalculateCandidateAiAnalysis(id: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => clientFetch<{ data: { queued: boolean } }>(`/candidates/${id}/ai-analysis/recalculate`, { method: "POST" }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["candidates", id] }),
+  });
+}
+
 export function useMoveCandidateStage() {
   const queryClient = useQueryClient();
   return useMutation({

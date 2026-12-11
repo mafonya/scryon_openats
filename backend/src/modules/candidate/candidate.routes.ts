@@ -17,7 +17,9 @@ import {
 
 import { setCandidateRating } from "../scoring/scoring.controller";
 import { requireCandidateView, requireJobView } from "../../middlewares/job-access.middleware";
-import { requireManager } from "../../middlewares/role.middleware";
+import { requireAdmin, requireManager } from "../../middlewares/role.middleware";
+import { expensiveLimiter } from "../../middlewares/rate-limit.middleware";
+import { recalculateCandidateAiAnalysis } from "./ai-recalculate.controller";
 
 const router: Router = Router();
 
@@ -42,6 +44,7 @@ router.patch("/:id/notes/:noteId", requireCandidateView("id"), updateNote);
 router.delete("/:id/notes/:noteId", requireCandidateView("id"), deleteNote);
 router.get("/:id/resume", getCandidateResume);
 router.get("/:id/cv-text", getCandidateCvText);
+router.post("/:id/ai-analysis/recalculate", requireAdmin, requireCandidateView("id"), expensiveLimiter, recalculateCandidateAiAnalysis);
 router.get("/:id", getCandidateById);
 router.put("/:id/rating", requireCandidateView("id"), setCandidateRating);
 router.patch("/:id", requireManager, requireCandidateView("id"), upload.single("resume"), updateCandidateBasicDetails);

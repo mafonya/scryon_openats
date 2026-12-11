@@ -7,8 +7,9 @@ let isManager = true;
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("@tanstack/react-query", () => ({ useQueryClient: () => ({ prefetchQuery: vi.fn() }) }));
 vi.mock("@/hooks/use-role", () => ({ useIsManager: () => isManager }));
+vi.mock("@/hooks/queries/use-jobs", () => ({ useUpdateJob: () => ({ mutate: vi.fn(), isPending: false }) }));
 import { JobTableRow } from "@/app/(dashboard)/jobs/_components/job-table-row";
-const job = { id: 12, title: "Engineer", employmentType: "full_time", createdAt: "2026-01-01T00:00:00Z", candidateCounts: { open: 2, total: 5 } } as JobListItem;
+const job = { id: 12, title: "Engineer", status: "published", employmentType: "full_time", createdAt: "2026-01-01T00:00:00Z", candidateCounts: { open: 2, total: 5 } } as JobListItem;
 afterEach(() => { cleanup(); isManager = true; push.mockClear(); });
 function show() { render(<table><tbody><JobTableRow job={job} departmentName="Engineering" onDelete={vi.fn()} isSelected={false} onSelectedChange={vi.fn()} /></tbody></table>); }
 describe("job candidate counts", () => {

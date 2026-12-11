@@ -32,16 +32,22 @@ export const cvAnalysisQueue = new Queue<CvAnalysisJobData>(CV_ANALYSIS_QUEUE, {
  */
 export async function requestCvAnalysis(
   data: CvAnalysisJobData,
+  options?: { preserveWhenInactive?: boolean },
 ): Promise<boolean> {
   if (!(await aiSettingsService.isCvAnalysisActive())) {
     // This is called when a CV arrives or is replaced. Any notes saved earlier describe the old
     // CV, so they are dropped rather than left to reappear if analysis is turned on later.
-    await cvAnalysisService.clear(data.candidateId);
+    if (!options?.preserveWhenInactive) await cvAnalysisService.clear(data.candidateId);
     return false;
   }
 
   await cvAnalysisService.markPending(data.candidateId, data.jobId);
-  await cvAnalysisQueue.add("analyze", data);
+  try {
+    await cvAnalysisQueue.add("analyze", data);
+  } catch (error) {
+    await cvAnalysisService.markFailed(data.candidateId, "Could not queue CV analysis");
+    throw error;
+  }
   logger.info(
     `[cv-queue] enqueued analysis for candidate=${data.candidateId} job=${data.jobId}`,
   );

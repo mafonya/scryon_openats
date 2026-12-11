@@ -244,6 +244,7 @@ export default function CandidateDetailPage({
             <div className="rounded-md border border-slate-300 bg-white shadow-none dark:border-neutral-700 dark:bg-neutral-950">
               {activeSection === "ai-analysis" && (
                 <AiAnalysisSection
+                  candidateId={candidateId}
                   hasResume={candidate.hasResume}
                   cvAnalysis={cvAnalysis}
                 />

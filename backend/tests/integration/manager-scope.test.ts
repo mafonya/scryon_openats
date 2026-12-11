@@ -135,5 +135,6 @@ describe("company settings", () => {
   it("are changed by a super admin only", async () => {
     expect((await api(ownerAuth).post("/company/departments", { name: `New ${SUFFIX}` })).status).toBe(403);
     expect((await api(ownerAuth).put("/settings/ai", { enabled: false })).status).toBe(403);
+    expect((await api(ownerAuth).post(`/candidates/${ownCandidate}/ai-analysis/recalculate`, {})).status).toBe(403);
   });
 });
